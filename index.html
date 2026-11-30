@@ -67,10 +67,13 @@ button:focus-visible,a:focus-visible,.card:focus-visible,.frame:focus-visible{ou
 .hero-in{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .hero-brand{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:800;color:#FFD08A}
 .home-link{cursor:pointer;margin:-8px -14px 0;border-radius:20px;outline:none;-webkit-tap-highlight-color:transparent;user-select:none}
-.home-face{position:relative;top:0;display:flex;flex-direction:column;gap:6px;padding:8px 14px;border-radius:20px;border:1px solid transparent;transition:top .2s ease,box-shadow .2s ease,border-color .2s,background .2s}
-.home-link:hover .home-face,.home-link:focus-visible .home-face{top:-4px;background:rgb(255 255 255 / .08);border-color:var(--coral-line);box-shadow:0 14px 28px -16px rgb(0 0 0 / .7)}
-.home-link:focus-visible .home-face{border-color:#FFD08A}
-@media (prefers-reduced-motion:reduce){.home-face{transition:none}.home-link:hover .home-face,.home-link:focus-visible .home-face{top:0}}
+.home-face{position:relative;isolation:isolate;top:0;display:flex;flex-direction:column;gap:6px;padding:8px 14px;transition:top .2s ease}
+.home-face::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:20px;border:1px solid transparent;background:transparent;transition:transform .2s ease,background .2s ease,box-shadow .2s ease,border-color .2s}
+.home-link:hover .home-face,.home-link:focus-visible .home-face{top:-4px}
+.home-link:hover .home-face::before,.home-link:focus-visible .home-face::before{transform:scale(1.03);background:linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .1));border-color:rgb(255 255 255 / .45);box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 22px 44px rgb(0 0 0 / .5)}
+.home-link:focus-visible .home-face::before{border-color:#FFD08A}
+.home-link:active .home-face{top:-1px}
+@media (prefers-reduced-motion:reduce){.home-face,.home-face::before{transition:none}.home-link:hover .home-face{top:0}.home-link:hover .home-face::before{transform:none}}
 .hero-brand img{width:40px;height:40px;border-radius:50%;border:2px solid #fff}
 .hero h1{margin:0;font-size:clamp(1.6rem,4.4vw,2.6rem);font-weight:900;letter-spacing:-.02em;line-height:1.2;word-break:keep-all;text-wrap:balance}
 .hero .lead{word-break:keep-all}
