@@ -230,6 +230,9 @@ button:focus-visible,a:focus-visible,.card:focus-visible,.frame:focus-visible{ou
 .shell-row button{font:inherit;font-size:.8rem;font-weight:800;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
 .shell-row button:hover{border-color:var(--coral-line);color:var(--coral-dk)}
 @media (max-width:560px){.shell-row b{flex-basis:100%}}
+.install-note{margin:0;padding:9px 12px;border-radius:10px;background:var(--gray-bg);color:var(--ink2);font-size:13.5px;line-height:1.5}
+.install-note b{color:var(--coral-dk)}
+.mfoot .install-note{flex-basis:100%}
 .mfoot{display:flex;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
 .mfoot .b1{padding:12px 16px;font-size:.9rem;white-space:nowrap}
 .mfoot .b2{padding:12px 18px;font-size:.9rem}
@@ -299,6 +302,7 @@ button:focus-visible,a:focus-visible,.card:focus-visible,.frame:focus-visible{ou
           <a class="btn line" id="feat-copy2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>클럽/체육관용 견본 복사</a>
           <button type="button" class="btn line" id="feat-more">자세히 보기</button>
         </div>
+        <p class="install-note"><b>설치는 개인 구글 계정으로, PC에서 해 주세요.</b> (학교·교육청 계정은 승인이 막혀 있는 경우가 많아요)</p>
       </div>
       <div class="frame" id="feat-frame" role="button" tabindex="0" aria-label="대표 프로그램 미리보기 보기">
         <img id="feat-img" alt=""><span class="cap" id="feat-cap"></span>
@@ -520,7 +524,7 @@ function openModal(id,from){
    ${a.tries.length?`<p class="label">${a.status==='soon'?'공개 전에 미리 써 보기':a.status==='beta'?'시험판 기간에 미리 써 보기':'설치 없이 바로 써 보기'}</p><div class="links">${a.tries.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${SVG.play}${esc(t)}</a>`).join('')}</div>`:''}
    ${a.links.length?`<p class="label">안내</p><div class="links">${a.links.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${SVG.open}${esc(t)}</a>`).join('')}</div>`:''}
    ${shellBox(a)}
-   <div class="mfoot">${primary(a)}${a.copy?`<button type="button" class="b2" data-copy>주소 복사</button>`:''}<button type="button" class="b2" data-close>닫기</button></div>`;
+   <div class="mfoot">${a.copy?'<p class="install-note"><b>설치는 개인 구글 계정으로, PC에서 해 주세요.</b> (학교·교육청 계정은 승인이 막혀 있는 경우가 많아요)</p>':''}${primary(a)}${a.copy?`<button type="button" class="b2" data-copy>주소 복사</button>`:''}<button type="button" class="b2" data-close>닫기</button></div>`;
   sheet.querySelectorAll('.strip button').forEach(b=>b.addEventListener('click',()=>openLb(shots[+b.dataset.i])));
   sheet.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
   sheet.querySelectorAll('[data-shell]').forEach(b=>b.addEventListener('click',()=>shellAct(a,+b.dataset.shell,b.dataset.act)));
