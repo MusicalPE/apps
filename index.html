@@ -177,6 +177,10 @@ button:focus-visible,a:focus-visible,.card:focus-visible,.frame:focus-visible{ou
 .ico.flat{object-fit:contain;padding:3px}
 .body{padding:30px 16px 6px;display:flex;flex-direction:column;gap:5px;flex:1}
 .body h3{margin:0;font-size:1.1rem;font-weight:900;letter-spacing:-.01em}
+.body h3,.mhead h2,.feat-name h2{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+.ver{font-size:.7rem;font-weight:700;line-height:1.5;color:var(--muted);background:var(--soft);padding:1px 8px;border-radius:999px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ver:empty{display:none}
+.mhead .ver,.feat-name .ver{font-size:.78rem;padding:2px 10px}
 .subt{margin:0;font-size:.78rem;font-weight:700;color:var(--coral-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsc{margin:0;font-size:.84rem;color:var(--ink2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
@@ -491,6 +495,42 @@ function primary(a,cls='b1'){
   if(a.links.length)return `<a class="${cls} copy" href="${a.links[0][0]}" target="_blank" rel="noopener">${SVG.play}설치 방법 영상</a>`;
   return `<button type="button" class="${cls} off" disabled>${SVG.clock}공개 준비 중</button>`;
 }
+/* 앱 버전: 페이지를 열 때 각 앱 파일에 적힌 판 번호를 직접 읽어 온다. 앱만 새로 올리면 여기는 고칠 것이 없다.
+   [읽을 파일, 못 읽었을 때 보일 번호, 구글 로그인판 파일, 구글 로그인판 번호] */
+const VER={
+ jumprope:['jumprope/changelog.json','2.16.0','jumprope/cloud/js/cloud.js','3.8.0'],
+ pe:['pe-app/ready.json','3.4.1'],
+ colormat:['colormat/index.html','1.7.1'],
+ wedown:['wedown/index.html','1.0.2'],
+ field:['Field-Check/sw.js','1.5.2'],
+ dw:['class-economy/sw.js','2.4.0','class-economy/cloud/js/cloud.js','3.0.0'],
+ s7942:['7942/teacher.html','2.10.0'],
+ readus:['readus/changelog.json','1.2.1','readus/cloud/changelog.json','2.0.0'],
+ cam:['Cam-Check/sw.js','2.7.1'],
+ trip:['Trip-Check/sw.js','2.7.0'],
+ noagain:['NoAgain/sw.js','2.2.0'],
+ whistle:['whistle/js/version.js','2.5.0'],
+ zzim:['zzim/index.html','2.2.0'],
+ tobuy:['to-buy/sw.js','2.0.1'],
+ hearim:['hearim/index.html','3.0.1'],
+ labcheck:['Lap-Check/app.js','1.6.0'],
+ screencheck:['screen-check/js/config.js','0.7.0'],
+ puzzledate:['puzzledate/index.html','1.3.0'],
+ sweetspot:['sweetspot/index.html','3.1.1'],
+ kokkok:['kokkok/config.js','1.3.0'],
+ chagok:['chagok/config.js','1.2.6']};
+const VER_RE=/(?:\b(?:[A-Z]+_)?VER(?:SION)?|\bversion|\bCACHE)["']?\s*[=:]\s*["'`][^"'`\d]{0,20}(\d+\.\d+\.\d+)["'`]/;
+const verText=id=>{const v=VER[id];return v?`v${v[1]}${v[3]?` (구글 로그인판 v${v[3]})`:''}`:''};
+const verTag=id=>VER[id]?`<span class="ver" data-ver="${id}">${verText(id)}</span>`:'';
+async function readVer(path){
+  const r=await fetch('/'+path,{cache:'no-cache'});if(!r.ok)return null;
+  const m=(await r.text()).match(VER_RE);return m?m[1]:null;
+}
+function loadVersions(){
+  for(const id in VER){const v=VER[id];[[0,1],[2,3]].forEach(([f,n])=>{if(v[f])readVer(v[f]).then(x=>{
+    if(!x||x===v[n])return;v[n]=x;document.querySelectorAll(`[data-ver="${id}"]`).forEach(e=>{e.textContent=verText(id)});
+  }).catch(()=>{})})}
+}
 const grid=document.getElementById('grid'),feat=document.getElementById('feat');
 const FEAT='jumprope';
 function render(f){
@@ -503,7 +543,7 @@ function render(f){
     <div class="media"><div class="shot">${COVERS[a.id]?`<div class="cov" style="background:${COVERS[a.id].bg};padding:${COVERS[a.id].pad||0}"><img src="${COVERS[a.id].src}" alt="" style="object-fit:${COVERS[a.id].fit};object-position:${COVERS[a.id].pos||'center'}"></div>`:s?`<img class="c" src="${s.src}" alt=""${s.pos?` style="object-position:${s.pos}"`:''}>`:`<div class="noshot"><img src="${ICONS[a.id]}" alt=""></div>`}</div>
      <span class="badge ${st[1]}">${st[0]}</span><span class="catb">${a.catLabel}</span>
      <img class="ico${a.flat?' flat':''}" src="${ICONS[a.id]}" alt=""></div>
-    <div class="body"><h3>${esc(a.name)}</h3><p class="subt">${esc(a.sub)}</p><p class="dsc">${esc(a.desc)}</p>
+    <div class="body"><h3>${esc(a.name)}${verTag(a.id)}</h3><p class="subt">${esc(a.sub)}</p><p class="dsc">${esc(a.desc)}</p>
      <div class="tags">${a.tags.slice(0,3).map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
     <div class="foot">${primary(a)}<button type="button" class="b2" data-more>자세히</button></div>
    </article>`}).join('');
@@ -515,7 +555,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>
 
 // 대표 앱
 const P=APPS.find(a=>a.id===FEAT);
-document.getElementById('feat-title').textContent=P.name;document.getElementById('feat-sub').textContent=P.sub;
+document.getElementById('feat-title').innerHTML=esc(P.name)+verTag(P.id);document.getElementById('feat-sub').textContent=P.sub;
 document.getElementById('feat-desc').textContent=P.desc;
 const fi=document.getElementById('feat-icon');fi.src=ICONS[FEAT];
 
@@ -537,7 +577,7 @@ function openModal(id,from){
   sheet.innerHTML=`
    <button type="button" class="x" data-close>닫기</button>
    <div class="mbadges"><span class="mcat">${a.catLabel}</span><span class="${st[1]}">${st[0]}</span></div>
-   <div class="mhead"><img class="${a.flat?'flat':''}" src="${ICONS[id]}" alt=""><div><h2 id="m-title">${esc(a.name)}</h2><div>${esc(a.sub)}</div></div></div>
+   <div class="mhead"><img class="${a.flat?'flat':''}" src="${ICONS[id]}" alt=""><div><h2 id="m-title">${esc(a.name)}${verTag(id)}</h2><div>${esc(a.sub)}</div></div></div>
    <p class="mdesc">${esc(a.desc)}</p>
    <div class="mspecs">${['핵심 기능','데이터 연동','사용 대상'].map((l,i)=>`<div><div>${l}</div><div>${esc(a.specs[i])}</div></div>`).join('')}</div>
    ${shots.length?`<div class="strip" role="group" aria-label="화면 미리보기">${shots.map((s,i)=>`<button type="button" data-i="${i}"><img src="${s.src}" alt="${esc(s.cap)}"><span>${esc(s.cap)}</span></button>`).join('')}</div>`:''}
@@ -622,6 +662,7 @@ document.getElementById('qr-copy').addEventListener('click',()=>{const u='https:
   function fb(){const i=document.createElement('textarea');i.value=u;document.body.append(i);i.select();let r=false;try{r=document.execCommand('copy')}catch(e){}i.remove();toast(r?'앱 모음 주소를 복사했어요':'복사가 막혀 있어요. 주소를 길게 눌러 복사해 주세요')}
 });
 render('all');
+if(document.readyState==='complete')loadVersions();else addEventListener('load',loadVersions);
 </script>
 
 </body>
