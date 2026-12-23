@@ -355,6 +355,8 @@ const COVERS={"jumprope": {"src": "data:image/webp;base64,UklGRlCOAABXRUJQVlA4IE
 const VIDEO='https://youtu.be/LU6jyGyDwWM';
 const VIDEO2='https://youtu.be/LU6jyGyDwWM';
 /* 앱별 소개 영상 (유튜브). 카드를 누르면 뜨는 창에 '소개 영상'으로 나옴 */
+// 소개 영상 아래에 더 붙일 영상: [주소, 단추 글]
+const INTRO_MORE={jumprope:[['https://youtu.be/DbbY3P9eycw','점프 Live 소개 영상 보기']]};
 const INTRO={
   jumprope:'https://youtu.be/C6DLf6jPANU',
   pe:'https://youtu.be/dagt95tmXYI',
@@ -582,7 +584,7 @@ function openModal(id,from){
    <div class="mspecs">${['핵심 기능','데이터 연동','사용 대상'].map((l,i)=>`<div><div>${l}</div><div>${esc(a.specs[i])}</div></div>`).join('')}</div>
    ${shots.length?`<div class="strip" role="group" aria-label="화면 미리보기">${shots.map((s,i)=>`<button type="button" data-i="${i}"><img src="${s.src}" alt="${esc(s.cap)}"><span>${esc(s.cap)}</span></button>`).join('')}</div>`:''}
    <p class="label">주요 기능</p><div class="mtags">${a.tags.map(t=>`<span># ${esc(t)}</span>`).join('')}</div>
-   ${INTRO[a.id]?`<p class="label">소개 영상</p><div class="links"><a href="${INTRO[a.id]}" target="_blank" rel="noopener">${SVG.play}${esc(a.name)} 소개 영상 보기</a></div>`:''}
+   ${INTRO[a.id]?`<p class="label">소개 영상</p><div class="links" style="flex-direction:column;align-items:flex-start"><a href="${INTRO[a.id]}" target="_blank" rel="noopener">${SVG.play}${esc(a.name)} 소개 영상 보기</a>${(INTRO_MORE[a.id]||[]).map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${SVG.play}${esc(t)}</a>`).join('')}</div>`:''}
    ${a.tries.length?`<p class="label">${a.status==='soon'?'공개 전에 미리 써 보기':a.status==='beta'?'시험판 기간에 미리 써 보기':a.status==='self'?'둘러보기':'설치 없이 바로 써 보기'}</p><div class="links">${a.tries.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${SVG.play}${esc(t)}</a>`).join('')}</div>`:''}
    ${a.links.length?`<p class="label">안내</p><div class="links">${a.links.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${SVG.open}${esc(t)}</a>`).join('')}</div>`:''}
    ${shellBox(a)}
