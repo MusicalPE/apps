@@ -180,6 +180,10 @@ button:focus-visible,a:focus-visible,.card:focus-visible,.frame:focus-visible{ou
 .body h3,.mhead h2,.feat-name h2{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
 .ver{font-size:.7rem;font-weight:700;line-height:1.5;color:var(--muted);background:var(--soft);padding:1px 8px;border-radius:999px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ver:empty{display:none}
+.runs{font-size:.76rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.runs:empty{display:none}
+.media .runs{position:absolute;right:16px;bottom:-24px}
+#feat-sub .runs{margin-left:8px}
 .mhead .ver,.feat-name .ver{font-size:.78rem;padding:2px 10px}
 .subt{margin:0;font-size:.78rem;font-weight:700;color:var(--coral-dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsc{margin:0;font-size:.84rem;color:var(--ink2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -533,6 +537,37 @@ function loadVersions(){
     if(!x||x===v[n])return;v[n]=x;document.querySelectorAll(`[data-ver="${id}"]`).forEach(e=>{e.textContent=verText(id)});
   }).catch(()=>{})})}
 }
+/* 횟수 세기: 이름·주소 같은 개인정보 없이 숫자만 +1 한다. 저장하는 곳은 파이어베이스 to--buy 의 hubDays(날짜별)·hubTotals(앱별 실행 합계).
+   열쇠: v 방문, d_ 자세히 보기, o_ 앱 열기, p_ 미리보기, c_ 견본 복사. 같은 창에서 같은 것은 한 번만 센다. */
+const HIT={base:'projects/to--buy/databases/(default)/documents',key:'AIzaSyB5HZoBkQ35d6tC6Cv7IVVwW18nlt5qqc4',min:30,runs:{}};
+const runText=id=>HIT.runs[id]>=HIT.min?`실행 ${HIT.runs[id].toLocaleString('ko-KR')}회`:'';
+const runTag=id=>`<span class="runs" data-runs="${id}">${runText(id)}</span>`;
+const store=(box,k,v)=>{try{if(v===undefined)return window[box].getItem(k);window[box].setItem(k,v)}catch(e){}return null};
+const hitSeen=new Set();
+function hit(kind,id){
+  if(location.hostname!=='musicalpe.github.io'&&!window.HIT_TEST)return;      // 내 컴퓨터에서 연 파일은 세지 않음
+  if(navigator.webdriver&&!window.HIT_TEST||store('localStorage','hub-me'))return; // 자동 프로그램, 통계 화면에 들어간 내 기기는 뺌
+  const k=id?`${kind}_${id}`:kind;
+  if(hitSeen.has(k)||store('sessionStorage','hit-'+k))return;hitSeen.add(k);store('sessionStorage','hit-'+k,'1');
+  const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+  const w=(doc,f)=>({update:{name:`${HIT.base}/${doc}`,fields:{k:{stringValue:f}}},updateMask:{fieldPaths:['k']},updateTransforms:[{fieldPath:f,increment:{integerValue:'1'}}]});
+  const writes=[w('hubDays/'+day,k)];if('opc'.includes(kind))writes.push(w('hubTotals/run',id));
+  fetch(`https://firestore.googleapis.com/v1/${HIT.base}:commit?key=${HIT.key}`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})}).catch(()=>{});
+}
+function loadRuns(){
+  fetch(`https://firestore.googleapis.com/v1/${HIT.base}/hubTotals/run?key=${HIT.key}`).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j?.fields)return;for(const id in j.fields)HIT.runs[id]=+j.fields[id].integerValue||0;
+    document.querySelectorAll('[data-runs]').forEach(e=>{e.textContent=runText(e.dataset.runs)});
+  }).catch(()=>{});
+}
+// 누른 단추가 앱 열기·미리보기·견본 복사인지 주소로 알아낸다 (영상·설명서는 세지 않음)
+function hitLink(e){
+  const l=e.target.closest?.('a[href]');if(!l||e.type==='auxclick'&&e.button!==1)return;
+  const u=l.getAttribute('href');
+  const a=APPS.find(x=>x.open===u||x.copy===u||x.copy2===u||x.tries.some(t=>t[0]===u));
+  if(a)hit(a.copy===u||a.copy2===u?'c':a.open===u?'o':'p',a.id);
+}
+document.addEventListener('click',hitLink,true);document.addEventListener('auxclick',hitLink,true);
 const grid=document.getElementById('grid'),feat=document.getElementById('feat');
 const FEAT='jumprope';
 function render(f){
@@ -544,7 +579,7 @@ function render(f){
    <article class="card" tabindex="0" data-id="${a.id}" aria-label="${esc(a.name)} 자세히 보기">
     <div class="media"><div class="shot">${COVERS[a.id]?`<div class="cov" style="background:${COVERS[a.id].bg};padding:${COVERS[a.id].pad||0}"><img src="${COVERS[a.id].src}" alt="" style="object-fit:${COVERS[a.id].fit};object-position:${COVERS[a.id].pos||'center'}"></div>`:s?`<img class="c" src="${s.src}" alt=""${s.pos?` style="object-position:${s.pos}"`:''}>`:`<div class="noshot"><img src="${ICONS[a.id]}" alt=""></div>`}</div>
      <span class="badge ${st[1]}">${st[0]}</span><span class="catb">${a.catLabel}</span>
-     <img class="ico${a.flat?' flat':''}" src="${ICONS[a.id]}" alt=""></div>
+     <img class="ico${a.flat?' flat':''}" src="${ICONS[a.id]}" alt="">${runTag(a.id)}</div>
     <div class="body"><h3>${esc(a.name)}${verTag(a.id)}</h3><p class="subt">${esc(a.sub)}</p><p class="dsc">${esc(a.desc)}</p>
      <div class="tags">${a.tags.slice(0,3).map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
     <div class="foot">${primary(a)}<button type="button" class="b2" data-more>자세히</button></div>
@@ -557,7 +592,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>
 
 // 대표 앱
 const P=APPS.find(a=>a.id===FEAT);
-document.getElementById('feat-title').innerHTML=esc(P.name)+verTag(P.id);document.getElementById('feat-sub').textContent=P.sub;
+document.getElementById('feat-title').innerHTML=esc(P.name)+verTag(P.id);document.getElementById('feat-sub').innerHTML=esc(P.sub)+' '+runTag(P.id);
 document.getElementById('feat-desc').textContent=P.desc;
 const fi=document.getElementById('feat-icon');fi.src=ICONS[FEAT];
 
@@ -575,7 +610,7 @@ document.getElementById('feat-more').addEventListener('click',e=>openModal(FEAT,
 // 자세히 보기
 const modal=document.getElementById('modal'),sheet=document.getElementById('sheet');let back=null;
 function openModal(id,from){
-  const a=APPS.find(x=>x.id===id),shots=SHOTS[id]||[],st=STATUS[a.status];back=from;
+  const a=APPS.find(x=>x.id===id),shots=SHOTS[id]||[],st=STATUS[a.status];back=from;hit('d',id);
   sheet.innerHTML=`
    <button type="button" class="x" data-close>닫기</button>
    <div class="mbadges"><span class="mcat">${a.catLabel}</span><span class="${st[1]}">${st[0]}</span></div>
@@ -647,6 +682,7 @@ function goAll(){
 document.querySelectorAll('.home-link').forEach(el=>{el.addEventListener('click',goAll);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goAll()}})});
 let tt;function toast(m){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
 function copyLink(a){
+  hit('c',a.id);
   const done=()=>toast(`${a.name} 설치 견본 주소를 복사했어요`);
   try{navigator.clipboard.writeText(a.copy).then(done,fallback)}catch(e){fallback()}
   function fallback(){const i=document.createElement('textarea');i.value=a.copy;document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}i.remove();toast(ok?`${a.name} 설치 견본 주소를 복사했어요`:'복사가 막혀 있어요. 설치 견본 복사 단추를 눌러 주세요')}
@@ -664,7 +700,8 @@ document.getElementById('qr-copy').addEventListener('click',()=>{const u='https:
   function fb(){const i=document.createElement('textarea');i.value=u;document.body.append(i);i.select();let r=false;try{r=document.execCommand('copy')}catch(e){}i.remove();toast(r?'앱 모음 주소를 복사했어요':'복사가 막혀 있어요. 주소를 길게 눌러 복사해 주세요')}
 });
 render('all');
-if(document.readyState==='complete')loadVersions();else addEventListener('load',loadVersions);
+const later=()=>{loadVersions();loadRuns();hit('v')};
+if(document.readyState==='complete')later();else addEventListener('load',later);
 </script>
 
 </body>
