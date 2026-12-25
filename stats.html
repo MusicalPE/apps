@@ -27,6 +27,12 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .bars i{display:block;background:var(--coral);border-radius:4px 4px 0 0;margin:3px 0 6px;min-height:1px}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
 th{font-size:.82rem;color:var(--muted);font-weight:700}th,td{text-align:right;padding:8px 0 8px 14px;font-variant-numeric:tabular-nums}
+th button{border:0;background:none;padding:6px 0;border-radius:6px;font-size:inherit;color:inherit}
+th button{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:4px}th:first-child button{flex-direction:row}
+th button::after{content:"▼";font-size:.7em;visibility:hidden}
+th button:hover{color:var(--ink)}
+th[aria-sort] button{color:var(--coral-dk)}th[aria-sort] button::after{visibility:visible}
+th[aria-sort="ascending"] button::after{content:"▲"}
 td{border-top:1px solid var(--line);font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:800}
 .note{margin:0;font-size:.85rem;color:var(--muted)}
 #gate{text-align:center;padding:48px 20px}#gate p{margin:0 0 18px;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
@@ -41,7 +47,7 @@ td{border-top:1px solid var(--line);font-weight:600}th:first-child,td:first-chil
     <div class="top" id="top"></div>
     <div class="row">
       <section class="box"><h2>최근 10일 방문</h2><div class="bars" id="bars"></div></section>
-      <section class="box"><h2>앱별 순위 (실행 많은 순)</h2><div class="scroll"><table><thead><tr><th>앱</th><th>자세히 보기</th><th>앱 열기</th><th>미리보기</th><th>견본 복사</th><th>실행 합계</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+      <section class="box"><h2>앱별 순위</h2><div class="scroll"><table><thead><tr id="heads"><th data-s="name"><button type="button">앱</button></th><th data-s="d"><button type="button">자세히 보기</button></th><th data-s="o"><button type="button">앱 열기</button></th><th data-s="p"><button type="button">미리보기</button></th><th data-s="c"><button type="button">견본 복사</button></th><th data-s="r"><button type="button">실행 합계</button></th></tr></thead><tbody id="rows"></tbody></table></div></section>
     </div>
     <p class="note">앱 모음 페이지에서 누른 것만 세요. 같은 창에서 같은 단추를 여러 번 눌러도 한 번이에요. 이 화면에 들어온 이 기기의 방문은 세지 않아요.</p>
   </main>
@@ -52,6 +58,7 @@ const NAMES={jumprope:'점퍼스',pe:'체육 매니저',colormat:'색동',wedown
 const $=id=>document.getElementById(id),n=v=>(v||0).toLocaleString('ko-KR');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const gate=(m,login)=>{$('main').hidden=true;$('gate').hidden=false;$('msg').textContent=m;$('in').hidden=!login};
+$('heads').onclick=e=>{const h=e.target.closest('th');if(!h)return;const k=h.dataset.s;down=k===by?!down:k!=='name';by=k;drawRows()};
 const dayStr=back=>new Date(Date.now()+9*36e5-back*864e5).toISOString().slice(0,10);
 try{
   const [A,U,F]=await Promise.all(['app','auth','firestore'].map(x=>import(`${SDK}firebase-${x}.js`)));
@@ -71,15 +78,23 @@ try{
   $('again').onclick=load;
   U.onAuthStateChanged(auth,u=>{$('btns').hidden=!u;u?load():gate('선생님 계정으로만 볼 수 있는 화면이에요',true)});
 }catch(e){gate('불러오지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.',false)}
+// 소제목을 누르면 정렬: 숫자는 많은 순, 앱은 가나다순부터. 한 번 더 누르면 반대로
+let list=[],by='r',down=true;
+function drawRows(){
+  const s=down?-1:1,az=(a,b)=>a.name.localeCompare(b.name,'ko');
+  list.sort((a,b)=>by==='name'?s*az(a,b):s*(a[by]-b[by])||b.r-a.r||b.d-a.d||az(a,b));
+  document.querySelectorAll('#heads th').forEach(h=>h.dataset.s===by?h.setAttribute('aria-sort',down?'descending':'ascending'):h.removeAttribute('aria-sort'));
+  $('rows').innerHTML=list.map(x=>`<tr><td>${esc(x.name)}</td>${[x.d,x.o,x.p,x.c,x.r].map(v=>`<td>${v?n(v):'-'}</td>`).join('')}</tr>`).join('');
+}
 function draw(days){
   const sum={};for(const d in days)for(const k in days[d])if(k!=='k')sum[k]=(sum[k]||0)+days[d][k];
   const ids=[...new Set([...Object.keys(NAMES),...Object.keys(sum).filter(k=>k[1]==='_').map(k=>k.slice(2))])];
-  const rows=ids.map(id=>{const [d,o,p,c]=['d','o','p','c'].map(x=>sum[x+'_'+id]||0);return{id,d,o,p,c,r:o+p+c}}).sort((a,b)=>b.r-a.r||b.d-a.d);
+  const rows=ids.map(id=>{const [d,o,p,c]=['d','o','p','c'].map(x=>sum[x+'_'+id]||0);return{id,name:NAMES[id]||id,d,o,p,c,r:o+p+c}});
   const tot=f=>rows.reduce((t,x)=>t+x[f],0);
   $('top').innerHTML=[['오늘 방문',days[dayStr(0)]?.v],['누적 방문',sum.v],['누적 자세히 보기',tot('d')],['누적 실행',tot('r')]].map(([t,v])=>`<div class="box"><p>${t}</p><strong>${n(v)}</strong></div>`).join('');
   const last=Array.from({length:10},(_,i)=>dayStr(9-i)),vs=last.map(d=>days[d]?.v||0),mx=Math.max(1,...vs);
   $('bars').innerHTML=last.map((d,i)=>`<div>${n(vs[i])}<i style="height:${Math.round(vs[i]/mx*180)}px"></i>${+d.slice(8)}일</div>`).join('');
-  $('rows').innerHTML=rows.map(x=>`<tr><td>${esc(NAMES[x.id]||x.id)}</td>${[x.d,x.o,x.p,x.c,x.r].map(v=>`<td>${v?n(v):'-'}</td>`).join('')}</tr>`).join('');
+  list=rows;drawRows();
   $('gate').hidden=true;$('main').hidden=false;
 }
 </script>
