@@ -384,6 +384,8 @@ const INTRO={
   chagok:'https://youtu.be/sglp5nTjeDY',
   kokkok:'https://youtu.be/Zek0je6Ko9Q'
 };
+// 노래첵! 영상은 2026-12-27 오전 10시에 공개되므로 그때부터 보인다
+if(Date.now()>=Date.parse('2026-12-27T10:00:00+09:00'))INTRO.singcheck='https://youtu.be/7tg7nn7rsEM';
 /* 시트에 직접 붙여 넣는 껍데기 파일. 각 저장소의 파일을 그때그때 읽어 와서 늘 최신 */
 const RAW='https://raw.githubusercontent.com/MusicalPE/';
 const SHELL={
