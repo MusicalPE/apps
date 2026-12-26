@@ -527,8 +527,9 @@ const VER={
  puzzledate:['puzzledate/index.html','1.3.1'],
  sweetspot:['sweetspot/index.html','3.1.1'],
  kokkok:['kokkok/config.js','1.3.0'],
- chagok:['chagok/config.js','1.2.6']};
-const VER_RE=/(?:(?:\b(?:[A-Z]+_)?VER(?:SION)?|\bversion|\bCACHE)["']?\s*[=:]\s*["'`][^"'`\d]{0,20}|id="appVer">v?)(\d+\.\d+\.\d+)["'`<]/;
+ chagok:['chagok/config.js','1.2.6'],
+ singcheck:['Sing-Check/index.html','1.0.0']};
+const VER_RE=/(?:(?:\b(?:[A-Z]+_)?VER(?:SION)?|\bversion|\bCACHE)["']?\s*[=:]\s*["'`][^"'`\d]{0,20}|id="appVer">v?|Sing-Check! · v?)(\d+\.\d+\.\d+)["'`< ]/;
 const verText=id=>{const v=VER[id];return v?`v${v[1]}${v[3]?` (구글 로그인판 v${v[3]})`:''}`:''};
 const verTag=id=>VER[id]?`<span class="ver" data-ver="${id}">${verText(id)}</span>`:'';
 async function readVer(path){
