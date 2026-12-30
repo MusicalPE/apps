@@ -385,6 +385,20 @@ const INTRO={
   kokkok:'https://youtu.be/Zek0je6Ko9Q'
 };
 INTRO.singcheck='https://youtu.be/v9cL7ex4D4Q';
+// 새 소개 영상: 유튜브 공개 시각이 되면 저절로 바뀐다 (그 전에는 위의 영상이 그대로 보임). [공개 시각, 앱, 주소]
+[['2027-01-03T10:00','jumprope','G4c_9dm2Hbs'],
+ ['2027-01-08T19:00','chagok','ZzjsTRewtZk'],
+ ['2027-01-17T10:00','dw','9T9yjkQ3fvA'],
+ ['2027-01-24T10:00','sweetspot','aiv0oLyYOWs'],
+ ['2027-01-31T10:00','cam','JrZD9kNGPe0'],
+ ['2027-01-31T10:00','trip','JrZD9kNGPe0'],
+ ['2027-02-07T10:00','readus','eqnfuOtyVHA'],
+ ['2027-02-12T19:00','screencheck','nfwAn3mKLNY'],
+ ['2027-02-14T10:00','zzim','vVV2flBlS8s'],
+ ['2027-02-19T19:00','labcheck','3IvSRRELky0'],
+ ['2027-02-21T10:00','s7942','gt-IU83SO_c'],
+ ['2027-02-28T10:00','hearim','5tZd3FFKuPw']
+].forEach(([t,id,v])=>{if(Date.now()>=Date.parse(t+':00+09:00'))INTRO[id]='https://youtu.be/'+v});
 /* 시트에 직접 붙여 넣는 껍데기 파일. 각 저장소의 파일을 그때그때 읽어 와서 늘 최신 */
 const RAW='https://raw.githubusercontent.com/MusicalPE/';
 const SHELL={
